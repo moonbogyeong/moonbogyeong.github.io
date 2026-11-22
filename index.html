@@ -1387,6 +1387,17 @@
     }
     .quiz-result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
+    /* MBTI 직접 선택 */
+    .mbti-direct { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--border-strong); }
+    .mbti-direct-label { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .mbti-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 320px; margin: 0 auto; }
+    .mbti-chip {
+        padding: 10px 0; border: 1px solid var(--border-strong); border-radius: 10px;
+        background: var(--bg-3); color: var(--text); font-family: var(--mono); font-weight: 800;
+        font-size: 14px; letter-spacing: 1px; cursor: pointer; transition: all .15s;
+    }
+    .mbti-chip:hover { border-color: var(--orange); background: var(--orange-soft); color: var(--orange); transform: translateY(-2px); }
+
     /* ===== MY 페이지 ===== */
     .my-wrap { max-width: 720px; margin: 0 auto; }
     .my-card {
@@ -3187,10 +3198,25 @@
                     '<div class="result-eyebrow">GAME MATCH TEST</div>' +
                     '<span class="result-icon">🎮</span>' +
                     '<div class="result-name">나에게 <span>맞는 게임은?</span></div>' +
-                    '<p class="result-desc">4개의 질문에 답하면 당신에게 딱 어울리는 게임을 추천해 드려요.</p>' +
-                    '<div class="quiz-result-actions"><button class="btn-primary" id="quizStart">테스트 시작 ▸</button></div>' +
+                    '<p class="result-desc">4개의 질문에 답해도 되고, 이미 내 MBTI를 안다면 바로 골라도 돼요.</p>' +
+                    '<div class="quiz-result-actions"><button class="btn-primary" id="quizStart">질문으로 찾기 ▸</button></div>' +
+                    '<div class="mbti-direct">' +
+                        '<div class="mbti-direct-label">또는 — 내 MBTI 바로 선택</div>' +
+                        '<div class="mbti-grid" id="mbtiGrid">' +
+                            Object.keys(TYPE).map(function (tp) {
+                                return '<button class="mbti-chip" data-type="' + tp + '">' + tp + '</button>';
+                            }).join('') +
+                        '</div>' +
+                    '</div>' +
                     '</div>';
                 document.getElementById('quizStart').onclick = renderQuestion;
+                // MBTI 직접 선택 → 질문 건너뛰고 바로 결과
+                box.querySelectorAll('.mbti-chip').forEach(function (chip) {
+                    chip.onclick = function () {
+                        mbti = chip.dataset.type.split('');
+                        renderResult();
+                    };
+                });
             }
 
             function renderQuestion() {
